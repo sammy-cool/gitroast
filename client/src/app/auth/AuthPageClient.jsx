@@ -133,7 +133,7 @@ export default function AuthPageClient() {
               {mode === "signup" && (
                 <label className="auth__consent">
                   <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
-                  <span>I agree to use public developer evidence responsibly and not infer sensitive personal attributes.</span>
+                  <span>I agree to use public developer evidence responsibly and not infer sensitive personal attributes, and I accept the <Link href="/terms" className="auth__link">Terms</Link> and <Link href="/privacy" className="auth__link">Privacy Policy</Link>.</span>
                 </label>
               )}
               {error && <p className="gr-error" role="alert">{error}</p>}

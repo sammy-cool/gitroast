@@ -12,6 +12,7 @@ const {
 } = require("../services/paymentService");
 const { logger } = require("../utils/logger");
 const { resolveCountry, listPlans, getPlan } = require("../services/pricing");
+const { applyPurchase, isProActive } = require("../services/planPeriod");
 
 router.get("/plans", (req, res) => {
   const country = resolveCountry(req);
@@ -111,13 +112,14 @@ router.post("/verify", requireAuth, async (req, res) => {
         .json({ success: true, message: "Already processed.", isPro: true });
     }
 
+    let paymentDoc = pendingOrder;
     try {
       if (pendingOrder) {
         pendingOrder.razorpayPaymentId = paymentId;
         pendingOrder.status = "captured";
         await pendingOrder.save();
       } else {
-        await Payment.create({
+        paymentDoc = await Payment.create({
           userId: req.user._id,
           razorpayOrderId: orderId,
           razorpayPaymentId: paymentId,
@@ -130,16 +132,22 @@ router.post("/verify", requireAuth, async (req, res) => {
       logger.error("Payment", "Verify failed", { message: paymentErr.message });
     }
 
-    req.user.isPro = true;
-    req.user.proPlan = planId;
-    req.user.proSince = new Date();
-    await req.user.save();
+    // Each captured payment adds one 30-day pass, exactly once (the webhook may race this request).
+    if (!paymentDoc?.proGrantedAt) {
+      applyPurchase(req.user, planId);
+      await req.user.save();
+      if (paymentDoc) {
+        paymentDoc.proGrantedAt = new Date();
+        await paymentDoc.save();
+      }
+    }
 
     return res.status(200).json({
       success: true,
-      message: "Pro unlocked. Nuclear intensity and AI roasts are active.",
+      message: "Pro unlocked for 30 days. Nuclear intensity and AI roasts are active.",
       isPro: true,
       proPlan: req.user.proPlan,
+      proExpiresAt: req.user.proExpiresAt,
     });
   } catch (err) {
     logger.error("Payment", "Verify DB error", { message: err.message });
@@ -227,12 +235,16 @@ router.post("/webhook", async (req, res) => {
 
       if (isValidUserId) {
         const user = await User.findById(userId);
-        if (user && !user.isPro) {
-          user.isPro = true;
-          user.proPlan = (paymentDoc && paymentDoc.planId) || planId || "roaster";
-          user.proSince = new Date();
+        // Grant once per payment. Without a payment record fall back to "only if not already Pro".
+        const alreadyGranted = paymentDoc ? Boolean(paymentDoc.proGrantedAt) : isProActive(user);
+        if (user && !alreadyGranted) {
+          applyPurchase(user, (paymentDoc && paymentDoc.planId) || planId || "roaster");
           await user.save();
-          logger.info("Payment", `Pro unlocked via webhook for user ${userId}`);
+          if (paymentDoc) {
+            paymentDoc.proGrantedAt = new Date();
+            await paymentDoc.save();
+          }
+          logger.info("Payment", `Pro pass applied via webhook for user ${userId}`);
         }
       }
     }

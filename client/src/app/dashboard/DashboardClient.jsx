@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback, useMemo } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/context/AuthContext'
-import { getRoastHistory, getRateLimitStatus } from '@/services/roastService'
+import { getRoastHistory, getRateLimitStatus, disconnectGitHub } from '@/services/roastService'
 import { toast, notify } from '@/utils/toast'
 import { playClick } from '@/utils/soundFX'
 import { promptPWAInstall, isPWAInstallable } from '@/components/PWARegister'
@@ -104,6 +104,19 @@ export default function DashboardClient() {
       setSaving(false)
     }
   }, [updatePreferences])
+
+  const handleDisconnect = useCallback(async () => {
+    playClick()
+    setSaving(true)
+    try {
+      await disconnectGitHub(getToken())
+      toast.success('GitHub access disconnected', { description: 'The stored token was deleted and GitHub was asked to revoke it. Sign in again to re-enable private repositories.' })
+    } catch (err) {
+      toast.error('Could not disconnect', { description: err.message })
+    } finally {
+      setSaving(false)
+    }
+  }, [getToken])
 
   const markdown = useMemo(() => (user ? buildBadge(user.username, badgeStyle) : ''), [user, badgeStyle])
 
@@ -218,6 +231,12 @@ export default function DashboardClient() {
                   : `Resets ${new Date(aiQuota.resetsAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`
                 : 'Loading allowance'}
             </p>
+            {isPro && user.proExpiresAt && (
+              <p className="dash-quota__sub">
+                Pro until {new Date(user.proExpiresAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })} · no auto-renewal ·{' '}
+                <Link href="/pricing" className="dash-quota__renew">Renew</Link>
+              </p>
+            )}
             <div className="gr-meter__track dash-quota__track"><div className="gr-meter__fill" style={{ width: aiQuota && !aiQuota.unlimited ? `${Math.round((aiQuota.remaining / aiQuota.limit) * 100)}%` : '100%' }} /></div>
           </section>
         </div>
@@ -286,6 +305,10 @@ export default function DashboardClient() {
                 </label>
               </div>
               <p className="gr-help">{ghost ? 'Hidden from public discovery and battles. Direct links still work for you.' : 'Your public profile can appear on the Wall of Shame. Turn on to hide it.'}</p>
+              <div className="dash-github">
+                <p className="gr-help"><b>GitHub access.</b> Private-repository analysis uses a GitHub token we keep encrypted. Disconnect it any time; public roasts keep working.</p>
+                <button type="button" className="gr-btn gr-btn--outline" disabled={saving} onClick={handleDisconnect}>Disconnect GitHub access</button>
+              </div>
             </section>
 
             <section className="gr-card" id="badges" aria-labelledby="db-h">

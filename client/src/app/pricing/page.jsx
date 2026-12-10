@@ -6,7 +6,7 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://gitroast.dev'
 export const metadata = {
     title: 'GitRoast Pricing — Free to get roasted, Pro to remember everything',
     description:
-        'Free gets 3 AI roasts a month. Pro Roaster adds 30 AI roasts per billing cycle, Nuclear intensity, history and watermark-free cards. Historian adds trends and reports. Prices adjust to your region.',
+        'Free gets 3 AI roasts a month. Pro Roaster adds 30 AI roasts per 30-day pass, Nuclear intensity, history and watermark-free cards. Historian adds trends and reports. Prices adjust to your region.',
     keywords: [
         'gitroast pricing',
         'gitroast pro',
@@ -21,7 +21,7 @@ export const metadata = {
     openGraph: {
         title: 'GitRoast Pro — Pricing & Plans',
         description:
-            'Free to get roasted, Pro to remember everything. Nuclear AI roasts, 30 AI roasts per billing cycle, history and watermark-free cards. Prices adjust to your region.',
+            'Free to get roasted, Pro to remember everything. Nuclear AI roasts, 30 AI roasts per 30-day pass, history and watermark-free cards. Prices adjust to your region.',
         url: `${SITE_URL}/pricing`,
         siteName: 'GitRoast',
         type: 'website',

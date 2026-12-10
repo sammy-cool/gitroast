@@ -159,7 +159,7 @@ export default function AboutPage() {
             <ul className="ab-list">
               <li>Public data only. We do not infer age, gender, ethnicity, health, location or private employment data.</li>
               <li>Ghost Mode hides you from discovery, the Wall of Shame, battles and recruiter search at any time.</li>
-              <li>You can ask us to remove a public roast page without a paid plan: <Link href="/contact" className="rc-link">contact us</Link>.</li>
+              <li>You can ask us to remove a public roast page without a paid plan: <Link href="/contact" className="rc-link">contact us</Link>. The full details are in the <Link href="/privacy" className="rc-link">Privacy Policy</Link> and <Link href="/terms" className="rc-link">Terms</Link>.</li>
               <li>Rankings exclude identity, geography, follower count and private activity.</li>
               <li>Recruiter evidence supports human review; it is not a hiring recommendation.</li>
             </ul>

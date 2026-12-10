@@ -1,7 +1,16 @@
 const mongoose = require("mongoose");
 const { sessionPredatesPasswordChange } = require("../services/accountTokens");
+const { isLapsed } = require("../services/planPeriod");
 const { verifyToken, extractToken } = require("../services/tokenService");
 const User = require("../models/User");
+
+// A finished 30-day pass drops the account back to Free on its next authenticated request.
+async function downgradeIfLapsed(user) {
+  if (!isLapsed(user)) return;
+  user.isPro = false;
+  user.proPlan = "none";
+  await User.updateOne({ _id: user._id }, { $set: { isPro: false, proPlan: "none" } });
+}
 
 async function requireAuth(req, res, next) {
   const token = extractToken(req);
@@ -35,6 +44,7 @@ async function requireAuth(req, res, next) {
         message: "Your password changed. Please sign in again.",
       });
     }
+    await downgradeIfLapsed(user);
     req.user = user;
     next();
   } catch {
@@ -56,7 +66,10 @@ async function optionalAuth(req, res, next) {
 
   try {
     const user = await User.findById(decoded.userId);
-    if (user && !sessionPredatesPasswordChange(user, decoded)) req.user = user;
+    if (user && !sessionPredatesPasswordChange(user, decoded)) {
+      await downgradeIfLapsed(user);
+      req.user = user;
+    }
   } catch {
   }
 

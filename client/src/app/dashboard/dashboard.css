@@ -30,3 +30,5 @@
 .dash-gate { max-width: 520px; display: grid; gap: 14px; padding: 36px; } .dash-gate__list { margin-left: 18px; color: var(--ink-2); font-size: 14px; display: grid; gap: 4px; }
 @media (max-width: 1000px) { .dash-top, .dash-cols { grid-template-columns: 1fr; } .dash-stats { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 600px) { .dash-stats { grid-template-columns: 1fr; } .dash-install { grid-template-columns: 1fr; } .dash-id__link { margin-left: 0; } }
+.dash-quota__renew { color: var(--gold); font-weight: 600; }
+.dash-github { display: grid; gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }

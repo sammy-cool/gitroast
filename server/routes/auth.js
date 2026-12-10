@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 const crypto = require("crypto");
 const User = require("../models/User");
+const { encrypt: encryptSecret } = require("../services/secretBox");
 const Roast = require("../models/Roast");
 const {
   createToken,
@@ -28,7 +29,7 @@ router.get("/github", authLimiter, (req, res) => {
   const params = new URLSearchParams({
     client_id: process.env.GITHUB_CLIENT_ID,
     redirect_uri: process.env.GITHUB_CALLBACK_URL,
-    scope: "read:user user:email repo",
+    scope: process.env.GITHUB_OAUTH_SCOPE || "read:user user:email repo",
     state,
   });
 
@@ -97,6 +98,11 @@ router.get("/github/callback", authLimiter, async (req, res) => {
       return res.redirect(`${CLIENT_URL}/auth/callback?auth_error=profile_failed`);
     }
 
+    const storedToken = encryptSecret(accessToken);
+    if (!storedToken) {
+      logger.warn("Auth", "TOKEN_ENCRYPTION_KEY is missing or invalid: GitHub token not stored (private repository analysis is off)");
+    }
+
     let email = profile.email;
     if (!email) {
       try {
@@ -123,7 +129,8 @@ router.get("/github/callback", authLimiter, async (req, res) => {
           username: profile.login,
           email: email,
           avatarUrl: profile.avatar_url,
-          githubAccessToken: accessToken,
+          // Encrypted at rest. Without TOKEN_ENCRYPTION_KEY nothing is stored (private-repo analysis is off).
+          githubAccessToken: storedToken,
         },
         $setOnInsert: {
           isPro: false,
@@ -209,6 +216,33 @@ router.post("/logout", (req, res) => {
   res.json({ success: true, message: "Logged out." });
 });
 
+
+// Privacy control: revoke GitHub's grant for this app and delete the stored token. Roasts keep working on
+// public data; private-repository analysis needs a fresh GitHub sign-in.
+router.post("/github/disconnect", authLimiter, requireAuth, async (req, res) => {
+  try {
+    const token = req.user.githubAccessToken; // decrypted by the model getter
+    const { GITHUB_CLIENT_ID: id, GITHUB_CLIENT_SECRET: secret } = process.env;
+    if (token && id && secret) {
+      await fetch(`https://api.github.com/applications/${id}/grant`, {
+        method: "DELETE",
+        headers: {
+          Authorization: `Basic ${Buffer.from(`${id}:${secret}`).toString("base64")}`,
+          Accept: "application/vnd.github+json",
+          "Content-Type": "application/json",
+          "User-Agent": "GitRoast-App",
+        },
+        body: JSON.stringify({ access_token: token }),
+        signal: AbortSignal.timeout(8000),
+      }).catch(() => {}); // the local token is deleted below even if GitHub is unreachable
+    }
+    await User.updateOne({ _id: req.user._id }, { $set: { githubAccessToken: null } });
+    return res.json({ success: true });
+  } catch (err) {
+    logger.error("Auth", "github disconnect failed", { message: err.message });
+    return res.status(500).json({ error: "SERVER_ERROR", message: "Could not disconnect GitHub access." });
+  }
+});
 
 // ── Recruiter workspace auth (Google or work email) ──────────────
 const {

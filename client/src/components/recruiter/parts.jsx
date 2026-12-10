@@ -70,7 +70,7 @@ export function PrivacyCards() {
       <section className="gr-card gr-card--mint">
         <h2 className="rc-card-title"><Icon name="shield" /> Privacy boundaries</h2>
         <p className="gr-help">Public work only. No inferred age, gender, ethnicity, health, location or private employment data. Opt-outs are honored.</p>
-        <a className="rc-link rc-link--mint" href="/about#privacy">View ethical-use policy →</a>
+        <a className="rc-link rc-link--mint" href="/terms#recruiters">Read the responsible-use terms →</a>
       </section>
     </div>
   );

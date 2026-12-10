@@ -210,7 +210,7 @@ export default function RoastPageClient({ username }) {
             <Link href="/pricing" className="gr-card gr-card--interactive roast-upsell">
               <div>
                 <p className="gr-eyebrow">Historian</p>
-                <p className="roast-upsell__title">Monthly report, score trends and roast history.</p>
+                <p className="roast-upsell__title">200 AI roasts per 30-day pass, for people who roast a lot.</p>
               </div>
               <span className="gr-btn gr-btn--outline">See plans</span>
             </Link>

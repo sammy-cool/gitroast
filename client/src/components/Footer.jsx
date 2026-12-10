@@ -8,7 +8,7 @@ import { hidesSiteChrome } from "@/components/SiteHeader";
 const COLUMNS = [
   { title: "Play", links: [["Roast", "/"], ["Battles", "/battle"], ["Universe", "/universe"]] },
   { title: "Discover", links: [["Wall of Shame", "/leaderboard"], ["Pricing", "/pricing"], ["Dashboard", "/dashboard"]] },
-  { title: "Trust", links: [["Methodology", "/about#methodology"], ["Privacy", "/about#privacy"], ["Contact", "/contact"], ["Sitemap", "/sitemap.xml"]] },
+  { title: "Trust", links: [["Methodology", "/about#methodology"], ["Privacy", "/privacy"], ["Terms", "/terms"], ["Refunds", "/refunds"], ["Contact", "/contact"], ["Sitemap", "/sitemap.xml"]] },
 ];
 
 export default function Footer() {
@@ -39,9 +39,9 @@ export default function Footer() {
         <span className="gr-footer__share">Share the pain. Not the personal data.</span>
         <span>
           Protected by reCAPTCHA ·{" "}
-          <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Privacy</a>
+          <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Privacy</a>
           {" · "}
-          <a href="https://policies.google.com/terms" target="_blank" rel="noopener noreferrer">Terms</a>
+          <a href="https://policies.google.com/terms" target="_blank" rel="noopener noreferrer">Google Terms</a>
         </span>
       </div>
     </footer>

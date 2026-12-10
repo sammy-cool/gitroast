@@ -1,0 +1,17 @@
+@import "../recruiter/recruiter.css";
+.lg { background: var(--paper); }
+.lg-body { padding-top: 28px; padding-bottom: 88px; display: grid; gap: 28px; max-width: 1040px; }
+.lg-head { display: grid; gap: 12px; }
+.lg-cols { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 32px; align-items: start; }
+.lg-toc { position: sticky; top: 92px; display: grid; gap: 8px; padding: 18px; }
+.lg-toc ol { list-style: none; display: grid; gap: 2px; counter-reset: toc; }
+.lg-toc li { counter-increment: toc; }
+.lg-toc a { display: flex; gap: 8px; align-items: center; min-height: 36px; color: var(--ink); text-decoration: none; font-size: 14px; }
+.lg-toc a::before { content: counter(toc) "."; color: var(--ink-3); font: 400 12px var(--font-code); }
+.lg-toc a:hover { color: var(--ember-hover); text-decoration: underline; }
+.lg-article { display: grid; gap: 28px; min-width: 0; }
+.lg-sec { display: grid; gap: 10px; scroll-margin-top: 96px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.lg-sec p, .lg-sec li { font-size: 16px; line-height: 1.65; color: var(--ink); max-width: 72ch; }
+.lg-sec ul { margin-left: 20px; display: grid; gap: 6px; }
+.lg-foot { padding-top: 4px; }
+@media (max-width: 860px) { .lg-cols { grid-template-columns: 1fr; } .lg-toc { position: static; } }

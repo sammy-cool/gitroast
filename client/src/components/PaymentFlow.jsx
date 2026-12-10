@@ -253,12 +253,12 @@ export default function PaymentFlow({ planId, onClose }) {
             {}
             <div className="pf-unlocks font-mono">
                 <p className="pf-unlocks-title">After payment you unlock:</p>
-                <p className="pf-unlock-item">✓ Real Gemini AI roasts — not scripts</p>
+                <p className="pf-unlock-item">✓ AI-written roasts</p>
                 <p className="pf-unlock-item">✓ Nuclear intensity unlocked</p>
                 <p className="pf-unlock-item">✓ HD card — no watermark</p>
-                <p className="pf-unlock-item">✓ {planId === 'historian' ? '200' : '30'} AI roasts per billing cycle</p>
+                <p className="pf-unlock-item">✓ {planId === 'historian' ? '200' : '30'} AI roasts per 30-day pass</p>
                 {planId === 'historian' && (
-                    <p className="pf-unlock-item">✓ Monthly roast report email</p>
+                    <p className="pf-unlock-item">Coming soon, not included yet: monthly roast report email</p>
                 )}
             </div>
 

@@ -40,15 +40,15 @@ const PLAN_META = {
     id: "roaster",
     name: "Pro Roaster",
     badge: "Most roasted",
-    tagline: "30 AI roasts / month",
-    features: ["History", "Personas", "Badges", "Ghost Mode"],
+    tagline: "30 AI roasts / 30 days",
+    features: ["Nuclear intensity", "No daily limit", "Private repos", "HD cards"],
   },
   historian: {
     id: "historian",
     name: "Historian",
     badge: null,
-    tagline: "Unlimited history + 200 AI roasts",
-    features: ["Trend exports", "Comparison", "Priority analysis"],
+    tagline: "200 AI roasts / 30 days",
+    features: ["Everything in Pro Roaster"],
   },
 };
 
@@ -84,7 +84,7 @@ function listPlans(country) {
     country,
     currency,
     plans: [
-      { id: "free", name: "Free", amount: 0, currency, tagline: "3 AI roasts / month", features: ["Public result", "Share card", "Community"] },
+      { id: "free", name: "Free", amount: 0, currency, tagline: "3 AI roasts / month", features: ["Public result", "Badges", "Battles"] },
       ...Object.keys(PLAN_META).map((id) => getPlan(id, country)),
     ],
   };

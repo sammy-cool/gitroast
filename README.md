@@ -455,12 +455,14 @@ Users can generate and download a formal, printable **Certificate of GitHub Sham
 
 Regional pricing, computed **on the server** (the client only displays what `GET /api/payment/plans?country=XX` returns). Launch defaults are USD $5 / $9; India keeps ₹99 / ₹199. Change prices without a deploy via `PRICING_OVERRIDES_JSON`, for example `{"USD":{"roaster":500,"historian":900}}` (amounts in cents/paise). Non-INR checkout requires **International Payments** enabled on the Razorpay account.
 
-| Plan | Price (US default) | AI roasts | Features |
-| ---- | ------------------ | --------- | -------- |
-| **Free** | $0 | 3 / calendar month | 1 roast per day (abuse guard), rules-engine roasts after the AI allowance, watermarked cards |
-| **Pro Roaster** | $5 / month | 30 / billing cycle | Nuclear, personas, HD cards, private repos, history, Ghost Mode, badges |
-| **Historian** | $9 / month | 200 / billing cycle (fair use) | Everything in Pro Roaster + monthly reports, trends, comparison |
+| Plan | Price (US default) | AI roasts | What it actually unlocks |
+| ---- | ------------------ | --------- | ------------------------ |
+| **Free** | $0 | 3 / calendar month, then rules-engine roasts | 1 roast per day, public results, README badges, history, battles, Ghost Mode, watermarked share cards |
+| **Pro Roaster** | $5 / 30 days | 30 per 30-day pass | No daily limit, Nuclear intensity, private repositories on your own profile, AI repository roasts, HD cards without watermark |
+| **Historian** | $9 / 30 days | 200 per 30-day pass | Everything in Pro Roaster. Monthly report email, roast streaks and trend export are **planned, not built yet**. |
 | **Squad** | — | Coming soon | Team roasting and leaderboards |
+
+**Pro is a 30-day pass, not a subscription.** Each captured payment adds 30 days (stacking on time left) exactly once, even if the Razorpay webhook and the client verification race. When a pass ends the account drops to Free on its next authenticated request. Accounts that paid before expiry existed stay Pro until you run the optional `server/scripts/backfill-pro-expiry.js`.
 
 **AI-roast quota.** Separate from the abuse guard (per-IP / per-day limits). When the AI allowance is used up the roast falls back to the rules engine instead of blocking, and the API returns `quota { limit, used, remaining, resetsAt }`. Override with `QUOTA_OVERRIDES_JSON='{"free":3,"roaster":30,"historian":200}'`.
 
@@ -515,6 +517,12 @@ RAZORPAY_KEY_SECRET=your_razorpay_secret_key
 
 # Google Sign-In for the recruiter workspace (must equal the client value)
 GOOGLE_CLIENT_ID=your_google_oauth_client_id
+
+# Encrypts the stored GitHub OAuth token (AES-256-GCM). REQUIRED for private-repository analysis;
+# without it no token is stored. Generate: node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+TOKEN_ENCRYPTION_KEY=
+# Optional: public-only sign-in (no private repos). Default: read:user user:email repo
+GITHUB_OAUTH_SCOPE=
 
 # Optional runtime overrides (no redeploy needed to change numbers)
 PRICING_OVERRIDES_JSON={"USD":{"roaster":500,"historian":900}}

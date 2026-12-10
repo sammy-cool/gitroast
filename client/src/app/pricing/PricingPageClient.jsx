@@ -13,15 +13,15 @@ import './pricing.css'
 const DETAILS = {
   free: {
     cta: 'Start free',
-    points: ['3 AI roasts per month, then rules-engine roasts', '1 roast per day (fair-use guard)', 'Public result page and share card', 'Community and Wall of Shame'],
+    points: ['3 AI roasts per month, then rules-engine roasts', '1 roast per day', 'Public result page, README badges and history', 'Battles, Wall of Shame and Ghost Mode', 'Share cards with a watermark'],
   },
   roaster: {
     cta: 'Go Pro',
-    points: ['30 AI roasts per billing cycle, then rules-engine roasts', 'Nuclear intensity, personas and Ghost Mode', 'HD card download, no watermark', 'Private repositories analyzed', 'Score history with charts', 'README badges'],
+    points: ['30 AI roasts per 30-day pass, then rules-engine roasts', 'No daily roast limit', 'Nuclear intensity', 'Private repositories on your own profile', 'AI repository roasts', 'HD cards without a watermark'],
   },
   historian: {
     cta: 'Choose Historian',
-    points: ['Everything in Pro Roaster, 200 AI roasts per cycle', 'Monthly report and score trends', 'Roast streak tracking', 'Comparison and trend exports', 'Priority analysis queue'],
+    points: ['Everything in Pro Roaster', '200 AI roasts per 30-day pass', 'Coming soon, not included yet: monthly report email, roast streaks and trend export'],
   },
 }
 
@@ -70,7 +70,7 @@ export default function PricingPageClient() {
       <section className="pricing-head gr-page">
         <p className="gr-eyebrow">Plans</p>
         <h1 className="gr-h1">Free to get roasted. Pro to remember everything.</h1>
-        <p className="gr-lede">Clear limits, no surprise heat. Cancel before your next billing date and you keep access until the period ends.</p>
+        <p className="gr-lede">Clear limits, no surprise heat. Each payment buys 30 days of Pro. Nothing renews automatically, so there is nothing to cancel.</p>
         <p className="gr-help pricing-region">Prices shown in {currency}{live ? ` for ${country}` : ''}. Taxes may apply at checkout.</p>
       </section>
 
@@ -86,7 +86,7 @@ export default function PricingPageClient() {
               </div>
               <p className="home-plan__price">
                 <span className={featured ? 'home-plan__amt home-plan__amt--gold' : 'home-plan__amt'}>{formatPrice(p.amount, p.currency || currency)}</span>
-                <small>per month</small>
+                <small>per 30 days • no auto-renewal</small>
               </p>
               <p className="home-plan__tag">{p.tagline}</p>
               <ul className="pricing-points">
@@ -124,10 +124,10 @@ export default function PricingPageClient() {
           <h2 className="gr-h2">Before you hand us the matches.</h2>
         </div>
         <Faq items={[
-          ['What counts as an AI roast?', 'Free uses a rule-based engine from your public stats. Pro uses generative AI over your public GitHub data to write a new roast each time.'],
-          ['Can I cancel anytime?', 'Yes. Cancel before the next billing date and you keep your plan until the period ends.'],
+          ['What counts as an AI roast?', 'A roast written by generative AI from your public GitHub data. Every signed-in account gets a few each month; when the allowance is used up, roasts continue with the rules engine instead of stopping.'],
+          ['Is this a subscription?', 'No. Each payment adds 30 days of Pro on top of any time you have left. Nothing renews automatically, so there is nothing to cancel; when the 30 days end you simply return to Free unless you pay again.'],
           ['Why do prices differ by country?', 'We adjust to your region and currency. The server computes the price at checkout, so what you see is what you pay.'],
-          ['Pro Roaster vs Historian?', 'Pro Roaster gives the full roast experience. Historian adds monthly reports, trends and comparisons for people who track everything.'],
+          ['Pro Roaster vs Historian?', 'Pro Roaster covers the full roast experience. Historian adds a larger AI allowance (200 instead of 30 AI roasts per pass). Monthly reports, streaks and trend export are planned but not included yet.'],
         ]} />
       </section>
 

@@ -8,9 +8,9 @@ import { getPlans, formatPrice } from "@/services/roastService";
 const FALLBACK = {
   currency: "USD",
   plans: [
-    { id: "free", name: "Free", amount: 0, tagline: "3 AI roasts / month", features: ["Public result", "Share card", "Community"] },
-    { id: "roaster", name: "Pro Roaster", amount: 500, badge: "Most roasted", tagline: "30 AI roasts / month", features: ["History", "Personas", "Badges", "Ghost Mode"] },
-    { id: "historian", name: "Historian", amount: 900, tagline: "Unlimited history + 200 AI roasts", features: ["Trend exports", "Comparison", "Priority analysis"] },
+    { id: "free", name: "Free", amount: 0, tagline: "3 AI roasts / month", features: ["Public result", "Badges", "Battles"] },
+    { id: "roaster", name: "Pro Roaster", amount: 500, badge: "Most roasted", tagline: "30 AI roasts / 30 days", features: ["Nuclear intensity", "No daily limit", "Private repos", "HD cards"] },
+    { id: "historian", name: "Historian", amount: 900, tagline: "200 AI roasts / 30 days", features: ["Everything in Pro Roaster"] },
   ],
 };
 
@@ -39,7 +39,7 @@ export default function PlansSection({ onChoose }) {
             </div>
             <p className="home-plan__price">
               <span className={featured ? "home-plan__amt home-plan__amt--gold" : "home-plan__amt"}>{formatPrice(p.amount, p.currency || currency)}</span>
-              <small>per month</small>
+              <small>per 30 days • no auto-renewal</small>
             </p>
             <p className="home-plan__tag">{p.tagline}</p>
             <p className="home-plan__features">{p.features.join(" • ")}</p>

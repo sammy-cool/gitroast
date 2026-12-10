@@ -52,9 +52,17 @@ Recruiter workspace now has the three Figma controls that were missing: **Eviden
 - Security details: only SHA-256 hashes of tokens are stored; tokens are format-checked before any database lookup; per-account email cooldown on top of the IP rate limit; links are never logged in production.
 - **Integration tests** (`cd server && npm run test:integration`): real Express routers and Mongoose models on an in-memory MongoDB. Covers the recruiter account lifecycle, workspace API (privacy, ranking, window, filters, profile, saved, shortlists, compare), Ghost Mode on public discovery, regional pricing endpoint and AI quota against real data. CI runs them. First run downloads a MongoDB binary. **They were written without being able to execute them in the authoring environment: treat the first run as the real verification.**
 
+## Phase 13 — security, billing truth and legal (done)
+- **GitHub OAuth tokens are now encrypted at rest** (AES-256-GCM, `TOKEN_ENCRYPTION_KEY`); before this they were stored in plaintext with the `repo` scope. Never serialised by the API; migration script for existing rows; scope configurable (`GITHUB_OAUTH_SCOPE`); users can "Disconnect GitHub access" from the dashboard (revokes the grant at GitHub and deletes the token).
+- **Pro is a real 30-day pass.** Before: one payment = Pro forever (`proExpiresAt` was never set or checked) while the site said "per month". Now: each payment adds 30 days once (verify + webhook idempotent), expiry is enforced on the next authenticated request, the dashboard shows "Pro until" with Renew, copy says "no auto-renewal, nothing to cancel". Optional backfill script for legacy payers.
+- **Plan copy corrected:** lists now match what each plan really gates. Historian's monthly report email, roast streaks, trend export and priority queue never existed; they are marked "coming soon, not included yet".
+- **Legal pages:** Privacy Policy, Terms of Service and Refund and Cancellation Policy, written from the code's real data flows (GitHub, Gemini, Razorpay, Resend, Google Analytics/reCAPTCHA, Upstash), linked from the footer, signup, About and the sitemap. Drafts, not legal advice.
+
 ## Open items that need a decision (not built on purpose)
 1. (done in Phase 12) Recruiter password reset, email verification and account deletion. Still open: emailing real addresses needs a verified Resend domain.
-2. Legal pages: no Privacy Policy, Terms or Refund/Cancellation page (Razorpay activation and Google OAuth consent screen ask for them). Footer "Privacy" currently points to the About page section.
+2. (drafted in Phase 13) Legal pages. Still yours: real operator details, a lawyer's review, refund policy numbers, and a cookie-consent banner if you serve the EEA/UK.
+6. Historian: build the promised features (monthly report email, streaks, trend export), lower the price, or pause sales.
+7. Developer accounts cannot delete themselves yet (the policy says to ask via the contact page).
 3. Shortlists: "shared this week" in the design needs a sharing feature (invite a colleague in the same organization).
 4. Recruiter approval: anyone can create a recruiter workspace today; decide between open, email-domain check, or manual approval.
 5. (done in Phase 12) Integration tests for the new API routes; the first execution on your machine is still to be confirmed.

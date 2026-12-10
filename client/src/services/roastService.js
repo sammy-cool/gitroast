@@ -605,3 +605,15 @@ export async function getEvidenceBoard({ page = 1, limit = 10, weeks = 12, langu
   }
   return json;
 }
+
+// ── GitHub access (privacy control) ──
+export async function disconnectGitHub(token) {
+  const res = await fetch(`${API_BASE}/api/auth/github/disconnect`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    signal: AbortSignal.timeout(15000),
+  });
+  const json = await safeParseJson(res);
+  if (!res.ok) throw new Error(json.message || "Could not disconnect GitHub access");
+  return json;
+}

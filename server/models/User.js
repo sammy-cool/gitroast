@@ -1,5 +1,6 @@
 const mongoose = require('mongoose')
 const { normalizeIntensity, normalizePersona } = require('../utils/constants')
+const { decrypt } = require('../services/secretBox')
 
 const userSchema = new mongoose.Schema(
     {
@@ -68,9 +69,12 @@ const userSchema = new mongoose.Schema(
             default: null,
         },
 
+        // Stored encrypted (AES-256-GCM, see services/secretBox.js); the getter returns the plaintext
+        // token for server-side GitHub calls only. It is never serialised (see toJSON below).
         githubAccessToken: {
             type: String,
             default: null,
+            get: (stored) => decrypt(stored),
         },
 
         isPro: {
@@ -140,6 +144,16 @@ const userSchema = new mongoose.Schema(
     },
     {
         timestamps: true,
+        // Defence in depth: even if a route accidentally returns a whole user document, secrets stay out.
+        toJSON: {
+            transform: (doc, ret) => {
+                delete ret.githubAccessToken;
+                delete ret.passwordHash;
+                if (ret.emailVerification) delete ret.emailVerification.tokenHash;
+                if (ret.passwordReset) delete ret.passwordReset.tokenHash;
+                return ret;
+            },
+        },
     }
 )
 
@@ -170,6 +184,7 @@ userSchema.methods.toSafeObject = function () {
         isPro: this.isPro,
         proPlan: this.isPro && (!this.proPlan || this.proPlan === 'none') ? 'roaster' : (this.proPlan || 'none'),
         proSince: this.proSince,
+        proExpiresAt: this.proExpiresAt,
         badges: this.badges || [],
         customPreferences: {
             defaultIntensity: normalizeIntensity(this.customPreferences?.defaultIntensity),
